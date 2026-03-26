@@ -34,10 +34,8 @@ export const RoleplayGame: React.FC<RoleplayGameProps> = ({ bookTitle, chapterTi
   const startChat = async () => {
     setIsTyping(true);
     try {
-      const systemInstruction = getRoleplaySystemInstruction(bookTitle, chapterTitle, language);
       const introPrompt = language === 'zh' ? "你好！你是谁？" : "Hello! Who are you?";
-      
-      const response = await chatWithCharacter([], introPrompt, systemInstruction);
+      const response = await chatWithCharacter(bookTitle, chapterTitle, language, [], introPrompt);
       setMessages([{ id: '1', role: 'model', text: response || (language === 'zh' ? "你好！" : "Hello!") }]);
     } catch (e) {
       setMessages([{ id: '1', role: 'model', text: language === 'zh' ? "我暂时无法连接到故事世界。" : "I'm having trouble connecting to the story right now." }]);
@@ -56,13 +54,12 @@ export const RoleplayGame: React.FC<RoleplayGameProps> = ({ bookTitle, chapterTi
     setIsTyping(true);
 
     try {
-      const systemInstruction = getRoleplaySystemInstruction(bookTitle, chapterTitle, language);
       const history = messages.map(m => ({
           role: m.role,
           parts: [{ text: m.text }]
       }));
       
-      const response = await chatWithCharacter(history, userMsg.text, systemInstruction);
+      const response = await chatWithCharacter(bookTitle, chapterTitle, language, history, userMsg.text);
       
       setMessages(prev => [...prev, {
         id: (Date.now() + 1).toString(),
